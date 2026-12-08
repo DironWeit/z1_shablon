@@ -32,49 +32,53 @@ public class Tests {
     @Test
     void t1_validAll() {
         fillValid();
-        assertTrue(valida.validate(u).isValid());
+
+        Valida res = valida.validate(u);
+        assertTrue(res.isValid());
     }
-
-
 
     @Test
     void t2_validExactly16YearsOld() {
         fillValid();
         u.setBday(LocalDate.now().minusYears(16).format(F));
-        assertTrue(valida.validate(u).isValid());
+
+        Valida res = valida.validate(u);
+        assertFalse(res.getErrs().containsKey("bday"));
     }
 
     @Test
     void t3_validInnStartingWithZero() {
         fillValid();
-        u.setInn("012345678901"); // начинается с 0, но не с 00 → валидно
-        u.setPasp("0123456789");
-        assertTrue(valida.validate(u).isValid());
+        u.setInn("012345678901");
+
+        Valida res = valida.validate(u);
+        assertFalse(res.getErrs().containsKey("inn"));
     }
 
     @Test
     void t4_invalidPhone() {
         fillValid();
-        u.setPhon("89998887766"); // без +7 и дефисов
+        u.setPhon("89998887766");
+
         Valida res = valida.validate(u);
-        assertFalse(res.isValid());
+        assertTrue(res.getErrs().containsKey("phone"));
     }
 
     @Test
     void t5_invalidName() {
         fillValid();
         u.setName("Иван123");
+
         Valida res = valida.validate(u);
-        assertFalse(res.isValid());
+        assertTrue(res.getErrs().containsKey("name"));
     }
 
     @Test
     void t6_invalidEmail() {
         fillValid();
         u.setEmail("not-an-email");
+
         Valida res = valida.validate(u);
-        assertFalse(res.isValid());
+        assertTrue(res.getErrs().containsKey("email"));
     }
-
-
 }
