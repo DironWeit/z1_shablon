@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
 
 public class Valida {
     private static final Pattern NAME_PATTERN = Pattern.compile("^[А-Яа-яA-Za-z\\s]{1,40}$");
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z]+@[A-Za-z]+.[A-Za-z]+$");
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[A-Za-z]+@[A-Za-z]+\\.[A-Za-z]+$");
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+7-[1-9]\\d{2}-\\d{3}-\\d{2}-\\d{2}$");
     private static final Pattern DATE_PATTERN = Pattern.compile("^\\d{2}-\\d{2}-\\d{4}$");
     private static final DateTimeFormatter BDAY_FORMAT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
@@ -22,13 +22,15 @@ public class Valida {
         Valida rres = new Valida();
 
         if (!PHONE_PATTERN.matcher(f.getPhon()).matches()) {
-            rres.addErr("phone","Телейфон не корректный");
+            rres.addErr("phone","Телефон не корректный");
         }
         if (!NAME_PATTERN.matcher(f.getName()).matches()) {
             rres.addErr("name","Имя неверно");
         }
-        if (!EMAIL_PATTERN.matcher(f.getEmail()).matches() && f.getEmail().length() < 16) {
+        if (!EMAIL_PATTERN.matcher(f.getEmail()).matches()) {
             rres.addErr("email","Не корректный Email");
+        } else if (f.getEmail().length() > 46) {
+            rres.addErr("email","Слишком длинный");
         }
         if (!INN_PATTERN.matcher(f.getInn()).matches()) {
             rres.addErr("inn","Проблема с ИНН");
@@ -38,14 +40,15 @@ public class Valida {
         }
 
         //проверка даты (тратит много время, мало баллов)
-        LocalDate bbday = LocalDate.parse(f.getBday(),BDAY_FORMAT);
-        LocalDate today = LocalDate.now();
-        int age = Period.between(bbday, today).getYears();
         if (!DATE_PATTERN.matcher(f.getBday()).matches()) {
-            rres.addErr("bday","Вормат даты должен быть 01-01-2001");
+            rres.addErr("bday", "Неверный формат даты");
+        } else {
+            LocalDate bday = LocalDate.parse(f.getBday(), BDAY_FORMAT);
+            int age = Period.between(bday, LocalDate.now()).getYears();
 
-        } else if (age < 16) {
-            rres.addErr("bday","Не старше 16 лет");
+            if (age < 16) {
+                rres.addErr("bday", "Не старше 16 лет");
+            }
         }
         // конец проверки даты
 

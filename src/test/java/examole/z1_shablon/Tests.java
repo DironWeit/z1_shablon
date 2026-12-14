@@ -18,9 +18,7 @@ public class Tests {
     void setUp() {
         valida = new Valida();
         u = new UserForm();
-    }
 
-    private void fillValid() {
         u.setName("Арсений");
         u.setBday("20-01-2000");
         u.setEmail("a@a.a");
@@ -31,54 +29,49 @@ public class Tests {
 
     @Test
     void t1_validAll() {
-        fillValid();
-
         Valida res = valida.validate(u);
         assertTrue(res.isValid());
     }
 
     @Test
-    void t2_validExactly16YearsOld() {
-        fillValid();
-        u.setBday(LocalDate.now().minusYears(16).format(F));
+    void t2_negative_name() {
+        u.setName("Ars52");
 
         Valida res = valida.validate(u);
-        assertFalse(res.getErrs().containsKey("bday"));
+        assertFalse(!res.getErrs().containsKey("name"));
     }
 
     @Test
-    void t3_validInnStartingWithZero() {
-        fillValid();
-        u.setInn("012345678901");
+    void t3_negative_date(){
+        u.setBday("01-01-2020");
 
         Valida res = valida.validate(u);
-        assertFalse(res.getErrs().containsKey("inn"));
+        assertFalse(!res.getErrs().containsKey("bday"));
     }
 
     @Test
-    void t4_invalidPhone() {
-        fillValid();
-        u.setPhon("89998887766");
+    void t4_negative_email() {
+        u.setEmail("ars@arsars");
 
         Valida res = valida.validate(u);
-        assertTrue(res.getErrs().containsKey("phone"));
+        assertFalse(!res.getErrs().containsKey("email"));
     }
 
     @Test
-    void t5_invalidName() {
-        fillValid();
-        u.setName("Иван123");
+    void t5_negative_phone() {
+        u.setPhon("8-099-999-99-99");
 
         Valida res = valida.validate(u);
-        assertTrue(res.getErrs().containsKey("name"));
+        assertFalse(!res.getErrs().containsKey("phone"));
     }
 
     @Test
-    void t6_invalidEmail() {
-        fillValid();
-        u.setEmail("not-an-email");
+    void t6_positive_inn() {
+        u.setInn("013456789652");
 
         Valida res = valida.validate(u);
-        assertTrue(res.getErrs().containsKey("email"));
+        assertTrue(!res.getErrs().containsKey("inn"));
     }
+
+
 }
